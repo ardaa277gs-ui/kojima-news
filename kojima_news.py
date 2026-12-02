@@ -33,6 +33,7 @@ MAX_POSTS = int(os.environ.get("MAX_POSTS_PER_RUN", "8"))
 FIRST_RUN_LIMIT = int(os.environ.get("FIRST_RUN_LIMIT", "3"))
 MAX_AGE_DAYS = int(os.environ.get("MAX_AGE_DAYS", "7"))
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
+SEND_TEST_MESSAGE = os.environ.get("SEND_TEST_MESSAGE", "false").strip().lower() in {"1", "true", "yes"}
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; KojimaNewsBot/1.0)"}
 EMBED_COLOR = 0xE60012
@@ -93,4 +94,3 @@ def link_id(url):
 
 def entry_datetime(entry):
     for key in ("published_parsed", "updated_parsed"):
-        st = entry.get(key)
