@@ -1,10 +1,15 @@
-
 name: Kojima News
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/30 * * * *"   # her 30 dakikada bir (UTC)
   workflow_dispatch:
+    inputs:
+      send_test:
+        description: "Discord'a örnek test haberi gönder (haber geçmişini değiştirmez)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,13 +36,14 @@ jobs:
       - name: Haberleri tara ve paylaş
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SEND_TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test == true }}
         run: python kojima_news.py
 
-      - name: Haber geçmişini kaydet
+      - name: Haber geçmişini (news.db) kaydet
         run: |
           git config user.name "kojima-news-bot"
           git config user.email "kojima-news-bot@users.noreply.github.com"
-          git add news.db
+          if [ -f news.db ]; then git add news.db; fi
           if git diff --staged --quiet; then
             echo "Değişiklik yok."
           else
