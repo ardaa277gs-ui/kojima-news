@@ -1,92 +1,103 @@
 # Kojima News
 
-Hideo Kojima, Death Stranding, OD, Physint ve Kojima Productions haberlerini RSS'ten toplayıp
-Türkçe ve kısa şekilde Discord'a Embed olarak paylaşan, GitHub Actions ile ücretsiz çalışan bot.
+Hideo Kojima, Kojima Productions, OD, Death Stranding ve Physint haberlerini RSS üzerinden bulur; başlık ve özetleri Türkçeye çevirmeyi dener; haber sayfasının gerçek görselini bulursa JPEG olarak Discord'a ek dosya halinde yükler.
 
-## Dosyalar
+## Özellikler
 
-```
+- 30 dakikada bir GitHub Actions ile haber taraması.
+- Hideo Kojima, Kojima Productions, OD, Death Stranding ve Physint odağı.
+- İngilizce haber başlıklarını/özetlerini Türkçeye çevirme. Başlık çevrilemezse İngilizce paylaşmak yerine o tur atlanır.
+- Google News ara bağlantılarını mümkün olduğunda yayıncının gerçek haber adresine çözümleme.
+- RSS medya alanları, Open Graph, Twitter metaverileri, JSON-LD ve makale içindeki görsel etiketlerinden görsel bulma.
+- Görseli sunucudan indirip doğrulama, JPEG'e dönüştürme ve Discord'a dosya eki olarak yükleme. Böylece Discord'un doğrudan uzak görsel URL'sini okuyamaması sorunu azaltılır.
+- Varsayılan olarak doğrulanabilir gerçek haber görseli bulunmayan haberler paylaşılmaz; sonraki taramalarda yeniden denenir.
+- SQLite ile tekrar paylaşımı engelleme. Var olan `news.db` silinmez; tablo şeması gerekiyorsa mevcut kayıtları koruyarak genişletilir.
+- Manuel görsel test modu. Gerçek haberlerden görsel arar ve test çalıştırmasında haber geçmişini değiştirmez.
+- Kod doğrulaması ve çevrimdışı birim testleri.
+
+> Not: Her yayıncı bot trafiğini engelleyebilir veya görseli dışarıya açmayabilir. Bu durumda kod uydurma görsel kullanmaz; başarısızlığı loglar ve haber görselsiz paylaşılabilir. Test modu da görsel bulamazsa bunu açıkça raporlar.
+
+## Depodaki dosyalar
+
+```text
 kojima-news/
-├── kojima_news.py                   # ana betik
-├── requirements.txt                 # bağımlılıklar
+├── kojima_news.py
+├── requirements.txt
+├── README.md
 ├── .gitignore
-└── .github/workflows/kojima-news.yml   # 30 dakikalık zamanlayıcı
+├── tests/
+│   └── test_bot.py
+└── .github/
+    └── workflows/
+        └── kojima-news.yml
 ```
 
-`news.db` (SQLite haber geçmişi) ilk çalışmada otomatik oluşur ve repoya geri kaydedilir.
+## Var olan GitHub deposunu güncelleme
 
-## Kurulum
+1. ZIP'i bilgisayarına indir ve klasöre çıkart.
+2. GitHub'daki `ardaa277gs-ui/kojima-news` deposunu aç.
+3. Depodaki dosyaları bu paketteki aynı isimli dosyalarla güncelle. `tests` klasörünü de ekle; `.github/workflows/kojima-news.yml` dosyasını mutlaka güncelle.
+4. `news.db` mevcutsa silme veya değiştirme. Bu paket veritabanını içermiyor.
+5. GitHub → **Settings → Secrets and variables → Actions** bölümünde mevcut `DISCORD_WEBHOOK_URL` Secret'ının bulunduğunu kontrol et. Yeniden oluşturman gerekmez.
+6. Commit changes yap.
 
-### 1) Discord Webhook URL'si al
-1. Discord'da haberlerin gideceği kanala gel → kanal adının yanındaki **⚙ Kanalı Düzenle**.
-2. **Entegrasyonlar → Webhooklar → Yeni Webhook**.
-3. İsmini "Kojima News" yap, **Webhook URL'sini Kopyala**.
-   (Bu URL gizlidir; kimseyle paylaşma, koda yazma.)
+GitHub web arayüzü aynı adlı dosyayı kolayca üzerine yazdırmıyorsa dosyayı açıp kalem simgesiyle düzenleyebilir veya eski dosyayı silip paketteki aynı adlı dosyayı yükleyebilirsin. `news.db` dosyasına dokunma.
 
-### 2) GitHub'da repo oluştur
-1. github.com → **New repository** → ad: `kojima-news`.
-2. **Public** seçersen Actions tamamen sınırsız ve ücretsizdir.
-   **Private** seçersen ayda 2000 dakika ücretsiz hakkın vardır; bu bot için genelde yeter ama sınıra yakın olabilir.
-3. Repo'yu oluştur.
+## Manuel haber testi
 
-### 3) Dosyaları yükle
-**Web arayüzüyle:** repo sayfasında **Add file → Upload files** ile
-`kojima_news.py`, `requirements.txt` ve `.gitignore` dosyalarını yükle.
-Workflow dosyası için **Add file → Create new file** de, ad kısmına tam olarak
-`.github/workflows/kojima-news.yml` yaz (klasörler otomatik oluşur) ve içeriği yapıştır.
+1. Depoda **Actions → Kojima News** sayfasını aç.
+2. **Run workflow** menüsünü aç.
+3. `Discord'a gerçek haber görseliyle test mesajı gönder` seçeneğini işaretle.
+4. **Run workflow** butonuna bas.
+5. Test, en yeni 40 adaya kadar haber sayfasını ve görsel adreslerini inceler. Görsel bulursa görseli Discord'a dosya eki olarak yollar. Bulamazsa kaç haber sayfasına ve görsel adresine baktığını loglar.
 
-**Ya da git ile:**
-```bash
-cd kojima-news
-git init && git add . && git commit -m "ilk sürüm"
-git branch -M main
-git remote add origin https://github.com/KULLANICI_ADIN/kojima-news.git
-git push -u origin main
-```
+Test modu SQLite haber geçmişini oluşturmaz veya değiştirmez.
 
-### 4) Webhook'u gizli anahtar (Secret) olarak ekle
-1. Repo → **Settings → Secrets and variables → Actions → New repository secret**.
-2. **Name:** `DISCORD_WEBHOOK_URL`
-3. **Secret:** kopyaladığın webhook URL'si → **Add secret**.
+## Normal çalışma
 
-### 5) Actions'ı çalıştır
-1. Repo → **Actions** sekmesi (gerekirse "I understand my workflows, enable them" de).
-2. Soldan **Kojima News** → **Run workflow** ile ilk kez elle çalıştır.
-3. Yeşil tik gelirse Discord'da haberler görünür. Bundan sonra her 30 dakikada bir kendiliğinden çalışır.
+- Workflow her 30 dakikada bir çalışır.
+- İlk normal çalışmada en fazla 3 yeni haber paylaşılır; daha eski adaylar tekrar tekrar denenmemesi için geçmişe `posted=0` olarak kaydedilir.
+- Sonraki çalıştırmalarda her turda en fazla 5 yeni haber gönderilir.
+- Haber, Discord'a başarıyla gönderilmeden `news.db` içinde paylaşılmış olarak işaretlenmez.
+- `news.db` değişince workflow dosyayı depoya commit eder.
 
-> İlk çalışmada kanal dolmasın diye sadece en yeni 3 haber paylaşılır, eskiler "görüldü" sayılır.
+GitHub zamanlayıcısı yoğunlukta tam dakikasında çalışmayabilir. GitHub Actions ayarlarına/hesap limitlerine bağlı kısıtlamalar da geçerlidir.
 
-## Önemli notlar
+## Yerelde çalıştırma
 
-- **Zamanlama:** GitHub'ın cron'u UTC'dir ve yoğunlukta birkaç dakika gecikebilir. Bu normaldir.
-- **60 gün kuralı:** Public repolarda 60 gün boyunca repo hareketi olmazsa GitHub zamanlanmış
-  workflow'ları durdurur. Bot yeni haber bulunca `news.db` commit'lediği için genelde sorun olmaz;
-  durursa Actions sekmesinden tekrar etkinleştir.
-- **Çeviri:** `deep-translator` (ücretsiz Google Translate arayüzü) kullanılır, API anahtarı gerekmez.
-  Çeviri başarısız olursa haber İngilizce orijinaliyle paylaşılır.
-- **Aynı haber iki kere paylaşılmaz:** hem bağlantıya (utm gibi izleme parametreleri atılarak)
-  hem de başlığa göre kontrol edilir; farklı sitelerde çıkan aynı başlık da tekrar edilmez.
-
-## Ayarlar (isteğe bağlı)
-
-Workflow dosyasındaki `env:` bölümüne ekleyebilirsin:
-
-| Değişken | Varsayılan | Anlamı |
-|---|---|---|
-| `MAX_POSTS_PER_RUN` | 8 | Bir çalışmada en fazla kaç haber |
-| `FIRST_RUN_LIMIT` | 3 | İlk çalışmada paylaşılacak haber sayısı |
-| `MAX_AGE_DAYS` | 7 | Bundan eski haberler yok sayılır |
-
-## Kaynakları değiştirmek
-
-`kojima_news.py` içindeki `FEEDS` listesine yeni bir satır ekle:
-```python
-("Kaynak Adı", "https://ornek.com/feed", True),   # True: anahtar kelimeyle süz
-```
-
-## Yerelde test
+Python 3.11 veya 3.12 önerilir.
 
 ```bash
-pip install -r requirements.txt
-DRY_RUN=1 python kojima_news.py     # Discord'a göndermeden ekrana yazar
+python -m pip install -r requirements.txt
+python -m compileall -q kojima_news.py tests
+python -m unittest discover -s tests -v
 ```
+
+Normal çalıştırma için `DISCORD_WEBHOOK_URL` ortam değişkeni tanımlanmalıdır. Webhook URL'sini kaynak koda veya herkese açık dosyalara yazma.
+
+## Gizli bilgiler
+
+- Webhook adresi yalnızca GitHub Actions Secret `DISCORD_WEBHOOK_URL` içinde tutulmalıdır.
+- Webhook URL'sini Discord'da, GitHub dosyalarında, issue'larda veya sohbetlerde paylaşma.
+- Bu depoda `.env` ve yerel sırlar `.gitignore` ile yok sayılır.
+
+## Yapılandırma
+
+| Değişken | Varsayılan | Açıklama |
+|---|---:|---|
+| `MAX_POSTS_PER_RUN` | `5` | Bir normal çalıştırmada paylaşılacak en fazla haber |
+| `FIRST_RUN_LIMIT` | `3` | Boş veritabanında ilk normal çalıştırmada paylaşılacak haber |
+| `MAX_AGE_DAYS` | `14` | Daha eski haberler filtrelenir |
+| `TEST_IMAGE_SCAN_LIMIT` | `40` | Görsel testinde incelenecek haber adedi |
+| `SEND_TEST_MESSAGE` | `false` | `true` olduğunda görsel testini çalıştırır |
+| `DRY_RUN` | `0` | `1` olduğunda Discord'a mesaj göndermeden log basar |
+| `REQUIRE_IMAGE` | `true` | `true` olduğunda gerçek görseli doğrulanmayan haberleri paylaşmaz |
+| `DB_PATH` | `news.db` | SQLite dosyasının yolu |
+
+## Bilinen sınırlar
+
+- Ücretsiz çeviri servisi üçüncü taraf hizmetidir; hız sınırı veya geçici kesinti olabilir. Başlık çevrilemezse İngilizce paylaşım yapılmaz, haber sonraki tur için bekletilir.
+- Google News bağlantı çözücüsü (`googlenewsdecoder` 0.2.2), Google'ın belgelenmemiş bir uç noktasını kullanır. Google bu yöntemi değiştirebilir veya hız sınırı uygulayabilir; çözümleme başarısız olursa özgün bağlantı korunur ve diğer kaynaklar çalışmaya devam eder.
+- Bazı haber siteleri otomatik istekleri engelleyebilir. RSS görseli yoksa ve sayfa da erişimi kapatıyorsa görsel bulunamayabilir.
+- Bot yalnızca RSS'te yayımlanan veya Google News RSS tarafından indekslenen haberleri bulabilir; her sosyal medya gönderisini anında algılayacağı garanti edilmez.
+- Kaynaklarda erişilebilir görsel bulunmazsa uydurma/konuyla ilgisiz görsel eklenmez; `REQUIRE_IMAGE=true` varsayılanı nedeniyle haber o tur paylaşılmaz ve tekrar denenir.
